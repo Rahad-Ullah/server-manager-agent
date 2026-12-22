@@ -1,5 +1,6 @@
 import express from "express";
 import { startStream } from "./stream.js";
+import { agent } from "./agent.js";
 
 const app = express();
 app.use(express.json());
@@ -12,10 +13,34 @@ app.get("/api/canvas", (req, res) => {
   res.json({ widgets: [] });
 });
 
+const toolLabels = {
+  getServerStatus: "Checking server status...",
+};
 app.post("/api/chat", async (req, res) => {
   const send = startStream(res);
+  const stream = await agent.stream(
+    { messages: req.body.messages },
+    { streamMode: "messages" },
+  );
 
-  send({ type: "text", text: "The agent is not connected yet." });
+  for await (const [chunk] of stream) {
+    const toolName =
+      chunk.name ??
+      chunk.tool_calls?.[0]?.name ??
+      chunk.tool_call_chunks?.[0]?.name ??
+      chunk.contentBlocks?.find((block) => block.type === "tool_call")?.name;
+
+    if (toolName) {
+      send({
+        type: "tool",
+        label: toolLabels[toolName] ?? `Running ${toolName}...`,
+      });
+    }
+
+    if (chunk.type === "ai" && chunk.text) {
+      send({ type: "text", text: chunk.text });
+    }
+  }
   res.end();
 });
 

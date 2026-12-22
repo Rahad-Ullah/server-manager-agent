@@ -14,8 +14,11 @@ app.get("/api/canvas", (req, res) => {
 });
 
 const toolLabels = {
-  getServerStatus: "Checking server status...",
+  hostinger_search: "Searching Hostinger's API...",
+  hostinger_execute: "Fetching data from Hostinger...",
+  "hostinger_multi-execute": "Fetching data from Hostinger...",
 };
+
 app.post("/api/chat", async (req, res) => {
   const send = startStream(res);
   const stream = await agent.stream(

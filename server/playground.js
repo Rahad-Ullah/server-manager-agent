@@ -1,20 +1,17 @@
+import { createAgent } from "langchain";
 import { model } from "./src/model.js";
 import { serverStatusTool } from "./src/tools.js";
 
-const modelWithTools = model.bindTools([serverStatusTool]);
-
-const messages = [{ role: "user", content: "Is my server running?" }];
-
-const reply = await modelWithTools.invoke(messages);
-messages.push(reply);
-
-const toolCall = reply.tool_calls[0];
-const result = await serverStatusTool.invoke(toolCall.args);
-messages.push({
-  role: "tool",
-  content: JSON.stringify(result),
-  tool_call_id: toolCall.id,
+const agent = createAgent({
+  model,
+  tools: [serverStatusTool],
+  systemPrompt: `You are a server assistant. Use the tools to answer questions, and keep your answers short.`,
 });
 
-const answer = await modelWithTools.invoke(messages);
-console.log(answer.text);
+const result = await agent.invoke({
+  messages: [{ role: "human", content: "Is my server running?" }],
+});
+
+for (const message of result.messages) {
+  console.log(message.type, message.text);
+}

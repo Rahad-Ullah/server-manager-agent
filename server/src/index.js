@@ -26,6 +26,10 @@ app.get("/api/data/:source", async (req, res) => {
 const toolLabels = {
   readServerData: "Reading your Hostinger data...",
   addWidget: "Adding a widget...",
+  getCanvas: "Looking at your canvas...",
+  updateWidget: "Updating a widget...",
+  moveWidget: "Moving a widget...",
+  removeWidget: "Removing a widget...",
 };
 
 app.post("/api/chat", async (req, res) => {

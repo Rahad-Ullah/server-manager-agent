@@ -14,9 +14,7 @@ app.get("/api/canvas", (req, res) => {
 });
 
 const toolLabels = {
-  hostinger_search: "Searching Hostinger's API...",
-  hostinger_execute: "Fetching data from Hostinger...",
-  "hostinger_multi-execute": "Fetching data from Hostinger...",
+  readServerData: "Reading your Hostinger data...",
 };
 
 app.post("/api/chat", async (req, res) => {

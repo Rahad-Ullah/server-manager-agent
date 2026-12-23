@@ -1,6 +1,7 @@
 import z from "zod";
 import { sources } from "./tools.js";
 import { tool } from "langchain";
+import fs from "node:fs";
 
 const widgetSchema = z.object({
   id: z.string().describe("A short unique id, like servers-status"),
@@ -21,7 +22,15 @@ const widgetSchema = z.object({
   size: z.enum(["small", "medium", "large"]),
 });
 
-export const canvas = { widgets: [] };
+const canvasFile = "canvas.json";
+
+export const canvas = fs.existsSync(canvasFile)
+  ? JSON.parse(fs.readFileSync(canvasFile, "utf-8"))
+  : { widgets: [] };
+
+function saveCanvas() {
+  fs.writeFileSync(canvasFile, JSON.stringify(canvas, null, 2));
+}
 
 export const addWidgetTool = tool(
   (widget) => {
@@ -29,6 +38,8 @@ export const addWidgetTool = tool(
     if (index === -1) canvas.widgets.push(widget);
     else canvas.widgets[index] = widget;
     console.log("addWidget", JSON.stringify(widget));
+
+    saveCanvas();
     return "Widget added.";
   },
   {
@@ -54,6 +65,7 @@ export const updateWidgetTool = tool(
     if (size !== undefined) widget.size = size;
     if (filter !== undefined) widget.filter = filter;
 
+    saveCanvas();
     return "Widget updated.";
   },
   {
@@ -83,6 +95,8 @@ export const moveWidgetTool = tool(
     if (index === -1) return `No widget with id ${id}.`;
     const [widget] = canvas.widgets.splice(index, 1);
     canvas.widgets.splice(position, 0, widget);
+
+    saveCanvas();
     return "Widget moved.";
   },
   {
@@ -100,6 +114,8 @@ export const removeWidgetTool = tool(
     const before = canvas.widgets.length;
     canvas.widgets = canvas.widgets.filter((w) => w.id !== id);
     if (canvas.widgets.length === before) return `No widget with id ${id}.`;
+
+    saveCanvas();
     return "Widget removed.";
   },
   {

@@ -68,7 +68,7 @@ const operations = {
   websites: () => runOperation("hosting_websites_list"),
 };
 
-async function readData(source) {
+export async function readData(source) {
   const raw = await operations[source]();
   return toView(source, raw);
 }

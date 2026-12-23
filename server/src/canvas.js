@@ -1,5 +1,5 @@
 import z from "zod";
-import { sources } from "./tools";
+import { sources } from "./tools.js";
 import { tool } from "langchain";
 
 const widgetSchema = z.object({

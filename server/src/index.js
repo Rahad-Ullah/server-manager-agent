@@ -2,6 +2,7 @@ import express from "express";
 import { startStream } from "./stream.js";
 import { agent } from "./agent.js";
 import { canvas } from "./canvas.js";
+import { readData, sources } from "./tools.js";
 
 const app = express();
 app.use(express.json());
@@ -12,6 +13,14 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/canvas", (req, res) => {
   res.json(canvas);
+});
+
+app.get("/api/data/:source", async (req, res) => {
+  const { source } = req.params;
+  if (!sources.includes(source)) {
+    return res.status(404).json({ error: "Unknown source" });
+  }
+  res.json(await readData(source));
 });
 
 const toolLabels = {

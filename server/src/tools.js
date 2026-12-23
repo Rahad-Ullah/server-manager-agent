@@ -22,7 +22,7 @@ export const serverStatusTool = tool(getServerStatus, {
 
 // ------------- hostinger vps server ----------------
 
-const sources = [
+export const sources = [
   "subscriptions",
   "servers",
   "serverMetrics",

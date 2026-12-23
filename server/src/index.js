@@ -1,6 +1,7 @@
 import express from "express";
 import { startStream } from "./stream.js";
 import { agent } from "./agent.js";
+import { canvas } from "./canvas.js";
 
 const app = express();
 app.use(express.json());
@@ -10,11 +11,12 @@ app.get("/api/health", (req, res) => {
 });
 
 app.get("/api/canvas", (req, res) => {
-  res.json({ widgets: [] });
+  res.json(canvas);
 });
 
 const toolLabels = {
   readServerData: "Reading your Hostinger data...",
+  addWidget: "Adding a widget...",
 };
 
 app.post("/api/chat", async (req, res) => {
@@ -40,6 +42,10 @@ app.post("/api/chat", async (req, res) => {
 
     if (chunk.type === "ai" && chunk.text) {
       send({ type: "text", text: chunk.text });
+    }
+
+    if (chunk.type === "tool") {
+      send({ type: "canvas", canvas });
     }
   }
   res.end();
